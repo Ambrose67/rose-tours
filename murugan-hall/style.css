@@ -22,3 +22,6 @@ button:focus-visible{outline:3px solid #ffd58a;outline-offset:2px}
 #load.off{opacity:0;pointer-events:none}#msg{font-size:15px}
 @media(max-height:430px){header img{height:32px}#stick{bottom:78px;width:96px;height:96px}#stick i{left:24px;top:24px}}
 @media(prefers-reduced-motion:reduce){#hint,#load{transition:none}}
+
+#tools{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));display:flex;gap:8px}
+@media(max-width:560px){#tools button{padding:0 12px;font-size:14px}}

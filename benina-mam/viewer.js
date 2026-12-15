@@ -57,15 +57,17 @@ const pick=e=>{rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clien
 const hover=e=>cv.classList.toggle('over',!!pick(e));
 cv.onpointerup=cv.onpointercancel=e=>{const tap=ptr.size===1&&moved<=6&&e.type==='pointerup';ptr.delete(e.pointerId);pinch=0;if(!ptr.size)cv.classList.remove('drag');if(!tap)return;const h=pick(e);if(h)go(h.object.userData.id,true)};
 const setFov=f=>{fov=Math.max(35,Math.min(95,f))};cv.addEventListener('wheel',e=>{e.preventDefault();setFov(fov*Math.exp(e.deltaY*.001))},{passive:false});
-const keys={};addEventListener('keydown',e=>{keys[e.key]=1;if(e.key==='f')fsb.click()});addEventListener('keyup',e=>{keys[e.key]=0});
+const keys={};let prev=null;addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();keys[e.key]=1;keys[k]=1;if(k==='f')fsb.click();
+if(k==='w'&&cur){const f=new T.Vector3(0,0,-1).applyEuler(new T.Euler(0,yaw,0,'YXZ'));let best=null,bd=.35;for(const g of hs.children){const d=g.position.clone().setY(0).normalize().dot(f);if(d>bd){bd=d;best=g.userData.id}}if(best){prev=cur.id;go(best,true)}}
+if(k==='s'&&prev&&cur&&cur.links.includes(prev)){const t=prev;prev=cur.id;go(t,true)}});addEventListener('keyup',e=>{keys[e.key]=0;keys[e.key.toLowerCase()]=0});
 function size(){if(rn.xr.isPresenting)return;rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 let last=performance.now();
-rn.setAnimationLoop(n=>{const dt=Math.min(.05,(n-last)/1000);last=n;yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*1.4*dt;pit=Math.max(-1.45,Math.min(1.45,pit+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1*dt));
+rn.setAnimationLoop(n=>{const dt=Math.min(.05,(n-last)/1000);last=n;yaw+=((keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0))*1.4*dt;pit=Math.max(-1.45,Math.min(1.45,pit+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1*dt));
 if(!rn.xr.isPresenting){cam.fov=fov;cam.updateProjectionMatrix();cam.rotation.set(pit,yaw,0)}
 const s=1+.06*Math.sin(n/350);hs.children.forEach(g=>g.children[0].scale.setScalar(s));rn.render(sc,cam)});
 // start
 const tr=$('#track i');tr.style.width='30%';
 try{await go(P[0].id);tr.style.width='100%';$('#load').classList.add('off');setTimeout(()=>$('#load').remove(),1000);
-hint(coarse?'Drag to look around. Tap the round floor markers to walk into the next room.':'Drag to look around. Click the round floor markers to walk into the next room.')}
+hint(coarse?'Drag to look around. Tap the round floor markers to walk into the next room.':'Drag to look around. Click the round floor markers, or press W to walk to the room you face (A / D turn, S back, F full screen).')}
 catch(e){console.error(e);$('#msg').textContent='The walkthrough could not open. Please check your internet and reload.'}
 window.tour={go,get view(){return[yaw,pit,fov]},set(y,p){yaw=y;pit=p},P};

@@ -11,8 +11,8 @@ const AG=T.ShaderChunk.tonemapping_pars_fragment,ag=AG.slice(AG.indexOf('vec3 Ag
 T.ShaderChunk.tonemapping_pars_fragment=AG.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/,ag);
 let rn;
 try{rn=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){$('#msg').textContent='This browser cannot show 3D. Please open the link in Chrome or Safari.';throw e}
-rn.toneMapping=T.CustomToneMapping;rn.toneMappingExposure=C.exposure;
-const sc=new T.Scene,cam=new T.PerspectiveCamera(66,1,.05,80);cam.rotation.order='YXZ';
+rn.xr.enabled=true;rn.xr.setReferenceSpaceType('local-floor');rn.toneMapping=T.CustomToneMapping;rn.toneMappingExposure=C.exposure;
+const sc=new T.Scene,cam=new T.PerspectiveCamera(66,1,.05,80);cam.rotation.order='YXZ';const rig=new T.Group;rig.add(cam);sc.add(rig);
 const small=rn.capabilities.maxTextureSize<4096||(navigator.deviceMemory||8)<4;
 const aniso=Math.min(8,rn.capabilities.getMaxAnisotropy());
 try{
@@ -61,7 +61,7 @@ function near(x,y){let b=null,bd=1e9;for(let j=0;j<W.ny;j++)for(let i=0;i<W.nx;i
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.05);for(let i=0;i<=n;i++)if(!ok(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true};
 function path(a,b){a=near(...a);b=near(...b);const s=cell(...a),e=cell(...b),K=(i,j)=>j*W.nx+i,pv=new Int32Array(W.nx*W.ny).fill(-1),q=[s];pv[K(...s)]=K(...s);for(let h=0;h<q.length;h++){const[i,j]=q[h];if(i===e[0]&&j===e[1])break;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=i+u,y=j+v;if(free(x,y)&&free(i+u,j)&&free(i,j+v)&&pv[K(x,y)]<0){pv[K(x,y)]=K(i,j);q.push([x,y])}}}
 let k=K(...e);if(pv[k]<0)return[b];const r=[];for(;;){r.push([W.x0+(k%W.nx)*W.step,W.y0+Math.floor(k/W.nx)*W.step]);if(pv[k]===k)break;k=pv[k]}r.reverse();const o=[r[0]];for(let i=0;i<r.length-1;){let j=r.length-1;while(j>i+1&&!clear(r[i],r[j]))j--;o.push(r[j]);i=j}return o}
-const H=1.6;let px,py,yaw=0,pit=0,zoom=1,route=null,dirty=2,tour=false,cur=-1,wait=0;
+let H=1.6;let px,py,yaw=0,pit=0,zoom=1,route=null,dirty=2,tour=false,cur=-1,wait=0;
 const aim=(x,y,v)=>{const dx=v.look[0]-x,dy=v.look[1]-y;return[Math.atan2(-dx,dy),Math.atan2(v.look[2]-(W.floor+H),Math.hypot(dx,dy))]};
 const bar=$('#bar');C.views.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v.name;b.onclick=()=>{stopTour();go(i)};bar.append(b)});
 const tb=document.createElement('button');tb.textContent='Play tour';tb.onclick=()=>{if(tour)stopTour();else{tour=true;tb.textContent='Stop tour';go((cur+1)%C.views.length)}};bar.prepend(tb);
@@ -82,16 +82,33 @@ const setZoom=z=>{zoom=Math.max(.8,Math.min(2.2,z));dirty=2};cv.addEventListener
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(/^(arrow|[wasdqe]$)/.test(k)){keys[k]=1;stopTour();hide();if(k.startsWith('arrow'))e.preventDefault()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const st=$('#stick'),kn=$('#stick i');const sm=e=>{const r=st.getBoundingClientRect(),m=r.width/2;let x=(e.clientX-r.left-m)/m,y=(e.clientY-r.top-m)/m;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}sx=x;sy=y;kn.style.transform=`translate(${x*34}px,${y*34}px)`};
 st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);stopTour();hide();sm(e);st.onpointermove=sm};st.onpointerup=st.onpointercancel=()=>{st.onpointermove=null;sx=sy=0;kn.style.transform=''};
-let dpr=Math.min(devicePixelRatio,2);function size(){const w=innerWidth,h=innerHeight;rn.setPixelRatio(dpr);rn.setSize(w,h,false);const k=coarse?.4:.5;rt.setSize(Math.max(2,w*dpr*k|0),Math.max(2,h*dpr*k|0));cam.aspect=w/h;dirty=2}addEventListener('resize',size);size();
+let dpr=Math.min(devicePixelRatio,2);function size(){if(rn.xr.isPresenting)return;const w=innerWidth,h=innerHeight;rn.setPixelRatio(dpr);rn.setSize(w,h,false);const k=coarse?.4:.5;rt.setSize(Math.max(2,w*dpr*k|0),Math.max(2,h*dpr*k|0));cam.aspect=w/h;dirty=2}addEventListener('resize',size);size();
+
+// full screen
+const fsb=$('#fs'),el=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+fsb.onclick=()=>{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)r.call(el,{navigationUI:'hide'});else{$('#hint').textContent='On iPhone: tap Share, then "Add to Home Screen" to open it full screen.';$('#hint').classList.add('on');setTimeout(hide,5000)}}};
+const fsu=()=>{fsb.textContent=fsOn()?'✕ Exit full screen':'⛶ Full screen';setTimeout(size,50)};document.addEventListener('fullscreenchange',fsu);document.addEventListener('webkitfullscreenchange',fsu);
+addEventListener('keydown',e=>{if(e.key==='f'&&!e.ctrlKey&&!e.metaKey)fsb.click()});
+// VR headset (WebXR): thumbstick to walk and turn, point at the floor and pull the trigger to jump there
+const vrb=$('#vr');let xs=null,snap=0;
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return;vrb.hidden=false;vrb.onclick=async()=>{if(xs){xs.end();return}stopTour();route=null;xs=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});xs.addEventListener('end',()=>{xs=null;vrb.textContent='VR headset';size();dirty=2});await rn.xr.setSession(xs);vrb.textContent='Exit VR'}}).catch(()=>{});
+const xr=new T.Raycaster,xm=new T.Matrix4,fl=new T.Plane(new T.Vector3(0,1,0),-FY);
+for(let i=0;i<2;i++){const c=rn.xr.getController(i);c.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3,new T.Vector3(0,0,-8)]),new T.LineBasicMaterial({color:0xf3e6c8})));rig.add(c);
+c.addEventListener('select',()=>{xm.identity().extractRotation(c.matrixWorld);xr.ray.origin.setFromMatrixPosition(c.matrixWorld);xr.ray.direction.set(0,0,-1).applyMatrix4(xm);const p=xr.ray.intersectPlane(fl,new T.Vector3);if(!p)return;const x=p.x,y=-p.z;if(Math.hypot(x-px,y-py)>12)return;const to=near(x,y);if(to&&Math.hypot(to[0]-x,to[1]-y)<1.2){[px,py]=to}})}
+function xrMove(dt){const s=rn.xr.getSession();if(!s)return;const hd=new T.Vector3;cam.getWorldDirection(hd);const hy=Math.atan2(-hd.x,-hd.z);
+for(const src of s.inputSources){const g=src.gamepad;if(!g||g.axes.length<4)continue;const ax=g.axes[2],ay=g.axes[3];
+if(src.handedness==='right'){if(Math.abs(ax)>.6){if(!snap){yaw-=Math.sign(ax)*Math.PI/6;snap=1}}else snap=0}
+else if(Math.abs(ax)+Math.abs(ay)>.15){const v=1.5*dt,f=-ay,r=ax,sn=Math.sin(hy),cs=Math.cos(hy),dx=(-sn*f+cs*r)*v,dy=(cs*f+sn*r)*v;if(ok(px+dx,py+dy)){px+=dx;py+=dy}else if(ok(px+dx,py))px+=dx;else if(ok(px,py+dy))py+=dy}}}
 let last=performance.now(),slow=0;
-function step(dt){const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-sy,r=(keys.d?1:0)-(keys.a?1:0)+sx,t=(keys.arrowleft||keys.q?1:0)-(keys.arrowright||keys.e?1:0);
+function step(dt){const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-sy,r=(keys.d?1:0)-(keys.a?1:0)+sx,t=(keys.arrowleft?1:0)-(keys.arrowright?1:0),u=(keys.e?1:0)-(keys.q?1:0);
+if(u){H=Math.max(.7,Math.min(2.4,H+u*.9*dt));dirty=2}
 if(t){yaw+=t*1.5*dt;dirty=2}
 if(Math.abs(f)+Math.abs(r)>.05){route=null;mark(-1);if(!ok(px,py))[px,py]=near(px,py);const v=1.7*dt,s=Math.sin(yaw),c=Math.cos(yaw),dx=(-s*f+c*r)*v,dy=(c*f+s*r)*v;if(ok(px+dx,py+dy)){px+=dx;py+=dy}else if(ok(px+dx,py))px+=dx;else if(ok(px,py+dy))py+=dy;dirty=2}
 if(route){const q=route;q.t=Math.min(1,q.t+dt/q.T);const e=q.t*q.t*(3-2*q.t),s=e*q.len;let i=1;while(i<q.L.length-1&&q.L[i]<s)i++;if(q.pts.length>1&&q.len){const k=(s-q.L[i-1])/Math.max(1e-6,q.L[i]-q.L[i-1]);px=q.pts[i-1][0]+(q.pts[i][0]-q.pts[i-1][0])*k;py=q.pts[i-1][1]+(q.pts[i][1]-q.pts[i-1][1])*k}if(q.dy!=null){yaw=q.y0+q.dy*e;pit=q.p0+(q.p-q.p0)*e}if(q.t>=1){route=null;wait=2.6}dirty=2}
 else if(tour&&(wait-=dt)<0)go((cur+1)%C.views.length)}
-function draw(){const a=cam.aspect;let fv=62;if(a<1.2)fv=Math.min(82,2*Math.atan(Math.tan(37*Math.PI/180)/Math.max(a,.45)*.85)*180/Math.PI);cam.fov=2*Math.atan(Math.tan(fv*Math.PI/360)/zoom)*180/Math.PI;cam.position.copy(V(px,py,W.floor+H));cam.rotation.set(pit,yaw,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();if(pit<.75)mirror();rn.render(sc,cam)}
-function loop(n){const dt=Math.min(.05,(n-last)/1000),raw=n-last;last=n;step(dt);if(dirty>0){draw();dirty--;if(route||ptr.size){slow=raw>38&&raw<300?slow+1:Math.max(0,slow-1);if(slow>25&&dpr>1){dpr=Math.max(1,dpr-.35);slow=0;size()}}}requestAnimationFrame(loop)}
-draw();requestAnimationFrame(loop);$('#load').classList.add('off');setTimeout(()=>$('#load').remove(),1000);
-$('#hint').textContent=coarse?'Drag to look around. Tap the floor or use the round stick to walk.':'Drag to look around. Click the floor or use the arrow keys to walk.';$('#hint').classList.add('on');setTimeout(hide,6000);
+function draw(){const a=cam.aspect;let fv=62;if(a<1.2)fv=Math.min(82,2*Math.atan(Math.tan(37*Math.PI/180)/Math.max(a,.45)*.85)*180/Math.PI);cam.fov=2*Math.atan(Math.tan(fv*Math.PI/360)/zoom)*180/Math.PI;if(rn.xr.isPresenting){rig.position.copy(V(px,py,W.floor));rig.rotation.set(0,yaw,0);rn.render(sc,cam);return}rig.position.set(0,0,0);rig.rotation.set(0,0,0);cam.position.copy(V(px,py,W.floor+H));cam.rotation.set(pit,yaw,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();if(pit<.75)mirror();rn.render(sc,cam)}
+function loop(n){if(rn.xr.isPresenting){const dt=Math.min(.05,(n-last)/1000);last=n;xrMove(dt);step(dt);draw();return}const dt=Math.min(.05,(n-last)/1000),raw=n-last;last=n;step(dt);if(dirty>0){draw();dirty--;if(route||ptr.size){slow=raw>38&&raw<300?slow+1:Math.max(0,slow-1);if(slow>25&&dpr>1){dpr=Math.max(1,dpr-.35);slow=0;size()}}}}
+draw();rn.setAnimationLoop(loop);$('#load').classList.add('off');setTimeout(()=>$('#load').remove(),1000);
+$('#hint').textContent=coarse?'Drag to look around. Tap the floor or use the round stick to walk.':'Drag to look around. Click the floor or walk with W A S D; arrows turn, Q / E lower or raise your eye. F = full screen.';$('#hint').classList.add('on');setTimeout(hide,6000);
 window.hall={pick(x,y){rc.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);return rc.intersectObjects(sc.children).slice(0,3).map(h=>({m:S.meshes[sc.children.indexOf(h.object)]?.m,p:h.point.toArray().map(v=>+v.toFixed(4)),n:h.face.normal.toArray().map(v=>+v.toFixed(2)),uv:h.uv1&&[h.uv1.x*4096|0,h.uv1.y*4096|0],d:+h.distance.toFixed(4),f:h.faceIndex}))},still(e,t,f,w,h){rn.setPixelRatio(1);rn.setSize(w,h,false);rt.setSize(w/2,h/2);cam.aspect=w/h;cam.fov=f;cam.position.copy(V(...e));cam.up.set(0,1,0);cam.lookAt(V(...t));cam.updateProjectionMatrix();cam.updateMatrixWorld();mirror();rn.render(sc,cam);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(cv,0,0);size();return x},set(x,y,Y,P){px=x;py=y;yaw=Y;pit=P;route=null;dirty=2},go,get pos(){return[px,py,yaw,pit]},free:ok,near,path,info:rn.info,views:S.views};
 }catch(e){console.error(e);$('#msg').textContent='The hall could not open. Please check your internet and reload the page.'}
