@@ -36,8 +36,9 @@ const GLOSS=new Set(MI.gloss),METAL=new Set(MI.metal.filter(n=>!/Bed_wall|matt_b
 const ms={};
 function mat(n,g){const k=n+g;if(ms[k])return ms[k];const d=S.materials[n],col=new T.Color().setRGB(...d.color,T.SRGBColorSpace),L=lm[g],o={color:col,side:T.DoubleSide};if(maps[n])o.map=maps[n];if(L){o.lightMap=L;o.lightMapIntensity=R*Math.PI}
 let m;
-if(n==='Window_-_garden_view')m=new T.MeshBasicMaterial({map:maps[n],color:new T.Color(1.15,1.15,1.15),side:T.DoubleSide});
-else if(GLOWN.has(n)){if(maps[n]&&/glow/i.test(n))m=new T.MeshBasicMaterial({map:maps[n],color:new T.Color(2.2,1.8,1.3),transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});else m=new T.MeshBasicMaterial({color:new T.Color(3.2,2.5,1.7),side:T.DoubleSide})}
+if(/^Warm_glow/.test(n))m=new T.MeshBasicMaterial({visible:false});
+else if(n==='Window_-_garden_view')m=new T.MeshBasicMaterial({map:maps[n],color:new T.Color(.9,.9,.88),side:T.DoubleSide});
+else if(GLOWN.has(n)){if(maps[n]&&/glow/i.test(n))m=new T.MeshBasicMaterial({map:maps[n],color:new T.Color(2.2,1.8,1.3),transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});else m=new T.MeshBasicMaterial({color:new T.Color(2.2,1.75,1.25),side:T.DoubleSide})}
 else if(GLASS.has(n)){m=new T.MeshStandardMaterial({color:n==='Glass_-_dark'?0x30302c:0xd6e6e2,transparent:true,opacity:n==='Glass_-_dark'?.55:.12,roughness:n.startsWith('Fluted')?.3:.04,metalness:.3,envMap:E,envMapIntensity:R*1.4,depthWrite:false,side:T.DoubleSide});m.onBeforeCompile=noIbl}
 else if(/^Mirror/.test(n)){m=new T.MeshStandardMaterial({color:0xdddddd,roughness:.03,metalness:1,envMap:E,envMapIntensity:R});m.onBeforeCompile=noIbl}
 else if(METAL.has(n)){m=new T.MeshStandardMaterial({...o,lightMap:null,color:col,roughness:.3,metalness:1,envMap:E,envMapIntensity:R});m.onBeforeCompile=noIbl}
