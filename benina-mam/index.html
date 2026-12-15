@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Benina Mam residence - 3D walkthrough</title>
+<meta name="claude:search" content="A 360 degree walkthrough of a two-storey home interior with path-traced light: hall, bedrooms, kitchen, dining, utility, staircase. Click the floor markers to move between rooms, full screen and VR headset mode. Interior design 3D tour, virtual walk.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="style.css"><link rel="icon" href="icon.png">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head>
+<body>
+<canvas id="view" tabindex="0" aria-label="360 degree view. Drag to look around, click the round floor markers to move to the next room."></canvas>
+<header><img src="logo.png" alt="Rose Architects"><div><h1>Benina Mam residence</h1><p id="room">Interior walkthrough</p></div></header>
+<div id="tools"><button id="fs" title="Full screen" aria-label="Full screen">⛶ Full screen</button><button id="vr" hidden>VR headset</button></div>
+<p id="hint"></p>
+<nav id="bar" aria-label="Rooms"></nav>
+<div id="load"><img src="logo.png" alt="Rose Architects"><h2>Benina Mam residence</h2><p>Interior walkthrough - ground and first floor</p><div id="track"><i></i></div><p id="msg" role="status">Opening the house…</p></div>
+<script type="module" src="viewer.js"></script>
+</body></html>
