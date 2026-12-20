@@ -1,0 +1,31 @@
+{
+"glow": [],
+"metal": [],
+"glass": [
+"Glass_ff_283",
+"Glass_ff_315",
+"Glass_ff_317",
+"Glass_ff_344",
+"Glass_ff_396",
+"Glass_ff_514",
+"Glass_ff_531",
+"Glass_ff_533",
+"Glass_ff_558",
+"Glass_ff_577",
+"Glass_gf_109",
+"Glass_gf_110",
+"Glass_gf_128",
+"Glass_gf_13",
+"Glass_gf_148",
+"Glass_gf_165",
+"Glass_gf_167",
+"Glass_gf_170",
+"Glass_gf_199",
+"Glass_gf_237",
+"Glass_gf_264",
+"Glass_gf_78",
+"Glass_sf_599",
+"Glass_sf_663"
+],
+"gloss": []
+}
