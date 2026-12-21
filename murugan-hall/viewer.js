@@ -56,6 +56,8 @@ const p=g.attributes.position,f=new Float32Array(p.count*3);for(let i=0;i<p.coun
 const o=new T.Mesh(g,mat(m.m,m.g));o.matrixAutoUpdate=false;o.renderOrder=m.m==='Hall Sheer'?1:m.m==='Glass'?2:m.m==='Stair Clear Glass'?3:0;sc.add(o)}
 sc.add(new T.Mesh(new T.SphereGeometry(60,16,8),new T.MeshBasicMaterial({color:new T.Color(1.5,1.8,2.2),side:T.BackSide})));
 // walking
+// config.room = [x0,y0,x1,y1]: visitors can only walk inside this rectangle, in the part joined to the first view
+if(C.room){const w=S.walk,[a,b,c,d]=C.room,k=[...w.cells].map((v,i)=>{const x=w.x0+(i%w.nx)*w.step,y=w.y0+Math.floor(i/w.nx)*w.step;return v==='1'&&x>=a&&x<=c&&y>=b&&y<=d}),o=Array(k.length).fill('0');let s=-1,m=1e9;k.forEach((v,i)=>{if(!v)return;const e=(w.x0+(i%w.nx)*w.step-C.views[0].at[0])**2+(w.y0+Math.floor(i/w.nx)*w.step-C.views[0].at[1])**2;if(e<m){m=e;s=i}});const q=[s];o[s]='1';while(q.length){const i=q.pop();for(const n of[i%w.nx?i-1:-1,(i+1)%w.nx?i+1:-1,i-w.nx,i+w.nx])if(k[n]&&o[n]==='0'){o[n]='1';q.push(n)}}w.cells=o.join('')}
 const W=S.walk,cell=(x,y)=>[Math.round((x-W.x0)/W.step),Math.round((y-W.y0)/W.step)],free=(i,j)=>i>=0&&j>=0&&i<W.nx&&j<W.ny&&W.cells[j*W.nx+i]==='1',ok=(x,y)=>free(...cell(x,y));
 function near(x,y){let b=null,bd=1e9;for(let j=0;j<W.ny;j++)for(let i=0;i<W.nx;i++)if(free(i,j)){const X=W.x0+i*W.step,Y=W.y0+j*W.step,d=(X-x)**2+(Y-y)**2;if(d<bd){bd=d;b=[X,Y]}}return b}
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.05);for(let i=0;i<=n;i++)if(!ok(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true};
