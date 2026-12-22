@@ -1,0 +1,32 @@
+{
+"glow": [
+"Downlight_lens",
+"Downlight_lens.001",
+"SPN_Warm_LED_glow"
+],
+"metal": [
+"SP2_Marble_gold_vein",
+"SP2_Steel",
+"SP_Metal",
+"SPN_Brushed_brass"
+],
+"glass": [
+"SP2_Fluted_glass",
+"SP_Glass",
+"SPN_Glass"
+],
+"gloss": [
+"Mirror",
+"SP2_Marble_gold_vein",
+"SP2_Marble_warm_white",
+"SP2_Subway_white",
+"SP2_White_matte",
+"SP_Countertop_granite",
+"SP_Floor_marble",
+"SP_White_lacquer",
+"SPN_Cream_PU",
+"SPN_Quartz_white",
+"SPN_Travertine",
+"SPN_TV_black"
+]
+}
