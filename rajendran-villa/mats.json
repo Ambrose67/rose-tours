@@ -1,0 +1,44 @@
+{
+"glow": [
+"Cove_light_-_warm",
+"Cove_light_-_warm_LED",
+"Downlight",
+"Downlight_-_warm",
+"Lamp_-_opal_glass",
+"Lamp_shade_-_linen",
+"LED_line_-_warm",
+"LED_profile_light_-_warm_white",
+"Warm_light_glow"
+],
+"metal": [
+"Brass_-_brushed",
+"Chrome",
+"Curtain_rod_-_bronze",
+"Fan_-_bronze",
+"Handle_-_brushed_gold",
+"Lift_-_bronze_frame",
+"Metal_-_brushed_bronze",
+"Steel_-_brushed",
+"Steel_-_brushed_0"
+],
+"glass": [
+"Crockery_glass_-_clear",
+"Glass",
+"Lift_-_clear_safety_glass"
+],
+"gloss": [
+"Appliance_-_dark_glass",
+"Ceramic_-_glossy_white",
+"Floor_-_dark_brown_marble_tile",
+"Granite_-_black",
+"Kitchen_dado_-_beige_onyx_tile",
+"Marble_top_-_cream_polished",
+"Marble_top_-_cream_polished_4",
+"Mirror",
+"Quartz_-_black",
+"Stone_top_-_cream_polished",
+"Toilet_tile_-_grey",
+"TV_screen_-_glossy_black"
+],
+"out": []
+}
