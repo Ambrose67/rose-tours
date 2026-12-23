@@ -5,7 +5,7 @@ const R={
  living:{t:'Living',h:90,x:px(540),y:py(549),s:180,to:[['dining',236.6]]},
  dining:{t:'Dining',h:90,x:px(308),y:py(388),s:5,to:[['kitchen',282.6],['bedroom',334.8],['puja',0.2],['living',20.4]]},
  kitchen:{t:'Kitchen',h:90,x:px(328),y:py(308),s:-45,to:[['dining',97.9]]},
- bedroom:{t:'Bedroom',h:90,x:px(508),y:py(164),s:25,to:[['dining',106]]},
+ bedroom:{t:'Bedroom',h:90,x:px(511),y:py(278),s:-38,to:[['dining',147]]},
  puja:{t:'Pooja',h:0,x:px(556),y:py(420),s:60,to:[['dining',310.3]]}};
 const $=i=>document.getElementById(i), rad=THREE.MathUtils.degToRad;
 const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.xr.enabled=true;$('view').append(r.domElement);
@@ -14,7 +14,7 @@ const box=new THREE.Group();scene.add(box);
 const P={f:[0,0,-1,0,0],r:[1,0,0,0,-90],b:[0,0,1,0,180],l:[-1,0,0,0,90],u:[0,1,0,90,0],d:[0,-1,0,-90,0]},M={};
 for(const k in P){const [x,y,z,rx,ry]=P[k],m=new THREE.Mesh(new THREE.PlaneGeometry(100.02,100.02),new THREE.MeshBasicMaterial({toneMapped:false}));m.position.set(x*50,y*50,z*50);m.rotation.set(rad(rx),rad(ry),0);box.add(m);M[k]=m}
 const L=new THREE.TextureLoader(),grab=async(u,s)=>{const q=await fetch(u,{signal:s});if(!q.ok)throw Error(q.status);const o=URL.createObjectURL(await q.blob());try{return await L.loadAsync(o)}finally{URL.revokeObjectURL(o)}},get=(u,s,n=3)=>grab(u,s).catch(e=>n>1&&!s?.aborted?new Promise(k=>setTimeout(k,500*(4-n))).then(()=>get(u,s,n-1)):Promise.reject(e)),load=(u,s)=>get(u,s).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=r.capabilities.getMaxAnisotropy();return t});
-const url=(n,k,sfx)=>`pano/${n}_${k}${sfx}.jpg?v=3`,warm=q=>Promise.allSettled(q.to.flatMap(([n])=>Object.keys(P).map(k=>fetch(url(n,k,'_s')).then(x=>x.blob()))));
+const url=(n,k,sfx)=>`pano/${n}_${k}${sfx}.jpg?v=5`,warm=q=>Promise.allSettled(q.to.flatMap(([n])=>Object.keys(P).map(k=>fetch(url(n,k,'_s')).then(x=>x.blob()))));
 let ac=null;
 const set=async(n,sfx,alive)=>{const s=ac.signal,ks=Object.keys(P),ts=await Promise.all(ks.map(k=>load(url(n,k,sfx),s)));if(!alive()){ts.forEach(t=>t.dispose());return}
  ks.forEach((k,i)=>{const m=M[k].material,o=m.map;m.map=ts[i];m.needsUpdate=true;o?.dispose()})};
