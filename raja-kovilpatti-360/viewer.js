@@ -2,7 +2,7 @@ import * as THREE from 'three';
 // a = direction in the room image (deg), h = compass turn of the image, x/y = place on plan (% of plan image)
 const px=x=>(x-150)/490*100, py=y=>(y-80)/640*100;
 const R={
- living:{t:'Living',h:90,x:px(468),y:py(584),s:-95,to:[['dining',275.3]]},
+ living:{t:'Living',h:90,x:px(540),y:py(549),s:180,to:[['dining',236.6]]},
  dining:{t:'Dining',h:90,x:px(308),y:py(388),s:5,to:[['kitchen',282.6],['bedroom',334.8],['puja',0.2],['living',20.4]]},
  kitchen:{t:'Kitchen',h:90,x:px(328),y:py(308),s:-45,to:[['dining',97.9]]},
  bedroom:{t:'Bedroom',h:90,x:px(508),y:py(164),s:25,to:[['dining',106]]},
@@ -14,7 +14,7 @@ const box=new THREE.Group();scene.add(box);
 const P={f:[0,0,-1,0,0],r:[1,0,0,0,-90],b:[0,0,1,0,180],l:[-1,0,0,0,90],u:[0,1,0,90,0],d:[0,-1,0,-90,0]},M={};
 for(const k in P){const [x,y,z,rx,ry]=P[k],m=new THREE.Mesh(new THREE.PlaneGeometry(100.02,100.02),new THREE.MeshBasicMaterial({toneMapped:false}));m.position.set(x*50,y*50,z*50);m.rotation.set(rad(rx),rad(ry),0);box.add(m);M[k]=m}
 const L=new THREE.TextureLoader(),get=(u,n=3)=>L.loadAsync(u).catch(e=>n>1?new Promise(k=>setTimeout(k,500*(4-n))).then(()=>get(u,n-1)):Promise.reject(e)),load=u=>get(u).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=r.capabilities.getMaxAnisotropy();return t});
-const set=async(n,sfx,alive)=>{const ks=Object.keys(P),ts=await Promise.all(ks.map(k=>load(`pano/${n}_${k}${sfx}.jpg`)));if(!alive()){ts.forEach(t=>t.dispose());return}
+const set=async(n,sfx,alive)=>{const ks=Object.keys(P),ts=await Promise.all(ks.map(k=>load(`pano/${n}_${k}${sfx}.jpg?v=3`)));if(!alive()){ts.forEach(t=>t.dispose());return}
  ks.forEach((k,i)=>{const m=M[k].material,o=m.map;m.map=ts[i];m.needsUpdate=true;o?.dispose()})};
 let cur='',yaw=0,pitch=0,spin=!matchMedia('(prefers-reduced-motion:reduce)').matches,gy=null,tok=0;
 const dir=a=>new THREE.Vector3(Math.sin(rad(a)),-.1,-Math.cos(rad(a)));
