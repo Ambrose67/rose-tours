@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gold Mari residence – interactive 3D walkthrough | Rose Architects</title>
+<meta name="description" content="Walk through the Gold Mari residence, inside and outside. Switch sofas, cots, TV units and colours, and open the doors. By Rose Architects.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="style.css?v=3">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of the house. Drag to look, arrow keys to walk, click furniture to change it."></canvas>
+<div id="dots"></div>
+<header><a href="https://www.rosearchitects.in" target="_top" rel="noopener" aria-label="Rose Architects website"><img src="logo.png" alt="Rose Architects"></a><div><h1>Gold Mari residence</h1><p id="where">Interactive 3D walkthrough</p></div></header>
+<div id="tod" role="group" aria-label="Time of day"><button data-t="E">Evening</button><button data-t="D">Day</button></div>
+<div id="tools"><button id="dz" aria-expanded="false">Change design</button><button id="fs">Full screen</button><button id="vr" hidden>VR headset</button></div>
+<div id="stick" aria-hidden="true"><i></i></div>
+<p id="hint" role="status"></p>
+<div id="floors" role="group" aria-label="Floors"></div><nav id="bar" aria-label="Views"></nav>
+<aside id="panel" hidden aria-label="Design choices"><div id="ph"><h2 id="pt"></h2><button id="px" aria-label="Close">Close</button></div><div id="pb"></div></aside>
+<div id="fade"></div>
+<div id="load"><img id="cover" src="cover.jpg" alt="" fetchpriority="high"><img src="logo.png" alt="Rose Architects"><h2>Gold Mari residence</h2><p>Touch everything and explore your home, inside and outside</p><div id="track"><i></i></div><p id="msg" role="status">Opening the house…</p></div>
+<script type="module" src="viewer.js?v=10"></script>
+</body></html>
